@@ -239,6 +239,14 @@ def create_app(cfg=None, service=None):
         except OSError:
             return "no deploy log yet", 200, {"Content-Type": "text/plain"}
 
+    # Optional private add-ons: local/__init__.py with register(app, service, cfg, helpers). local/ is not in git.
+    try:
+        import local
+    except ImportError:
+        local = None
+    if local is not None and hasattr(local, "register"):
+        local.register(app, service, cfg, {"provider_only": twilio_only, "admin_only": deployer_only, "log": log})
+
     return app
 
 

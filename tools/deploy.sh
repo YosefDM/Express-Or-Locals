@@ -10,7 +10,8 @@ TOKEN=${DEPLOY_TOKEN:-$(cat .deploy-token 2>/dev/null || true)}
 VERSION="$(git rev-parse --short HEAD 2>/dev/null || echo local)$(git diff --quiet HEAD 2>/dev/null || echo -modified)-$(date +%m%d%H%M%S)"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 echo "$VERSION" > "$TMP/VERSION"
-git ls-files -co --exclude-standard | grep -v '^\.deploy-token$' | tar -czf "$TMP/bundle.tgz" -T - -C "$TMP" VERSION
+{ git ls-files -co --exclude-standard | grep -v '^\.deploy-token$'; if [ -d local ]; then find local -type f -name '*.py'; fi; } \
+  | tar -czf "$TMP/bundle.tgz" -T - -C "$TMP" VERSION   # local/: private add-ons, never in git
 curl -fsS -X POST --data-binary @"$TMP/bundle.tgz" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/gzip" "$URL/deploy"; echo
 for i in $(seq 30); do
   sleep 2

@@ -6,3 +6,4 @@ routes_map.html
 data/
 .deploy-token
 .deploy-url
+local/
