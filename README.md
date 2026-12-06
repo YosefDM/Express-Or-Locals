@@ -67,7 +67,9 @@ Set these as environment variables. `.env.example` has a template.
 | `GSP_MONTHLY_BUDGET` | `4900` | Requests per month |
 | `GSP_DEFAULT_THRESHOLD_MIN` | `4` | Threshold until enough clear-road samples exist |
 | `GSP_PROBLEM_DELAY_MIN` | `5` | Minutes over no-traffic time that count as a problem |
-| `GSP_VOICE` | `Polly.Matthew` | Voice for the answer; empty = the provider's default |
+| `GSP_VOICE` | `Polly.Matthew` | Voice for the fixed wording; empty = the provider's default |
+| `GSP_DATA_VOICE` | (empty) | Voice for a changing phrase that has no recording; empty = same as `GSP_VOICE` |
+| `DEPLOY_TOKEN` | (empty) | Enables remote updates with `tools/deploy.sh`; `install.sh` generates one |
 
 ### Run locally
 Run it as **one process** (threads are fine), because the shared-update lock lives in memory:
@@ -176,17 +178,16 @@ python -m pytest
 
 ## Known limitations
 - Google's travel times don't say *why* a road is slow, so the line can't say "accident". A closure that hasn't slowed traffic yet can be missed, since there's no incident feed. 511NJ is a possible source, not yet checked.
-- It isn't yet confirmed that Google measures traffic separately on the locals and the express. On a clear road both show similar times. Watch the first busy days.
+- It isn't yet confirmed that Google measures traffic separately on the locals and the express. On a clear road both show similar times; check it on a few busy days after you deploy.
 - 5 minutes as the size of a "problem" is a starting guess.
 - Budget months are counted in New York time, while Google bills in Pacific time. The 100-request margin covers the difference.
-- Not yet tested with a live Twilio number.
+- Tested live with TextGrid; Twilio uses the same webhook format but hasn't been tested live.
 
 ## Ideas for later
 - An SMS version (for example "GSP N")
 - Caller-submitted reports, needing two before they count
 - Mid-route crossover advice
 - Separate thresholds by time of day or day of week
-- A short sponsor message if costs grow
 - Yom Tov closing
 
 ## Recordings
