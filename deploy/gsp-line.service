@@ -1,0 +1,21 @@
+[Unit]
+Description=GSP locals-or-express phone line
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=gspline
+Group=gspline
+WorkingDirectory=/opt/gsp-line
+EnvironmentFile=/opt/gsp-line/.env
+# One process only: the shared-update lock lives in memory
+ExecStart=/opt/gsp-line/.venv/bin/gunicorn -w 1 --threads 8 -b 127.0.0.1:8091 --timeout 30 app:app
+Restart=always
+RestartSec=3
+# Stay small on a shared server
+MemoryMax=200M
+CPUWeight=50
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

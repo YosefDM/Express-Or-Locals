@@ -1,0 +1,6 @@
+[Unit]
+Description=Install an uploaded GSP line bundle
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gsp-apply-bundle

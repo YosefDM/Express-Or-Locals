@@ -1,0 +1,8 @@
+gsp.db
+.env
+__pycache__/
+routes_map.html
+.pytest_cache/
+data/
+.deploy-token
+.deploy-url

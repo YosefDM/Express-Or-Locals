@@ -1,0 +1,149 @@
+{
+  "_help": "Both routes in a direction share a start just before the split and an end ~220 m past the merge, so backups going into the split or at the merge count against the roadway they're on. Northbound starts on the lanes from the Asbury Park E-ZPass high-speed lanes ~100 m before the split, so the toll booths are left out. via = points on that route's roadway. heading = direction of travel in degrees. Verified Dec 6, 2026 on Google route geometry and satellite imagery. Re-check with: python tools/check_routes.py",
+  "_split": {
+    "northbound": "splits 40.2537,-74.0806 (Google: 'take the exit to stay on GSP N' for locals), merges 40.4846,-74.3022 (south of the Raritan plaza, before the Driscoll Bridge)",
+    "southbound": "splits 40.4799,-74.3014 (keep left = express, keep right = locals), merges 40.2504,-74.0824"
+  },
+  "lakewood": {
+    "_direction": "southbound",
+    "locals": {
+      "origin": {
+        "lat": 40.48252,
+        "lng": -74.30251,
+        "heading": 165
+      },
+      "via": [
+        {
+          "lat": 40.47114,
+          "lng": -74.29607,
+          "heading": 142
+        },
+        {
+          "lat": 40.45555,
+          "lng": -74.27494,
+          "heading": 146
+        },
+        {
+          "lat": 40.35983,
+          "lng": -74.13533,
+          "heading": 131
+        },
+        {
+          "lat": 40.25706,
+          "lng": -74.08164,
+          "heading": 185
+        }
+      ],
+      "destination": {
+        "lat": 40.24852,
+        "lng": -74.08291,
+        "heading": 197
+      }
+    },
+    "express": {
+      "origin": {
+        "lat": 40.48252,
+        "lng": -74.30251,
+        "heading": 165
+      },
+      "via": [
+        {
+          "lat": 40.47129,
+          "lng": -74.29595,
+          "heading": 143
+        },
+        {
+          "lat": 40.45514,
+          "lng": -74.27437,
+          "heading": 147
+        },
+        {
+          "lat": 40.36007,
+          "lng": -74.13535,
+          "heading": 132
+        },
+        {
+          "lat": 40.2581,
+          "lng": -74.08128,
+          "heading": 188
+        }
+      ],
+      "destination": {
+        "lat": 40.24852,
+        "lng": -74.08291,
+        "heading": 197
+      }
+    }
+  },
+  "monsey": {
+    "_direction": "northbound",
+    "locals": {
+      "origin": {
+        "lat": 40.25259,
+        "lng": -74.08126,
+        "heading": 22
+      },
+      "via": [
+        {
+          "lat": 40.25672,
+          "lng": -74.07967,
+          "heading": 6
+        },
+        {
+          "lat": 40.35184,
+          "lng": -74.11811,
+          "heading": 326
+        },
+        {
+          "lat": 40.45547,
+          "lng": -74.27415,
+          "heading": 326
+        },
+        {
+          "lat": 40.47597,
+          "lng": -74.29865,
+          "heading": 332
+        }
+      ],
+      "destination": {
+        "lat": 40.48604,
+        "lng": -74.30237,
+        "heading": 359
+      }
+    },
+    "express": {
+      "origin": {
+        "lat": 40.25259,
+        "lng": -74.08126,
+        "heading": 22
+      },
+      "via": [
+        {
+          "lat": 40.25569,
+          "lng": -74.08001,
+          "heading": 6
+        },
+        {
+          "lat": 40.35169,
+          "lng": -74.11822,
+          "heading": 326
+        },
+        {
+          "lat": 40.45419,
+          "lng": -74.27326,
+          "heading": 327
+        },
+        {
+          "lat": 40.47556,
+          "lng": -74.29857,
+          "heading": 332
+        }
+      ],
+      "destination": {
+        "lat": 40.48604,
+        "lng": -74.30237,
+        "heading": 359
+      }
+    }
+  }
+}
