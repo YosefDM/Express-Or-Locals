@@ -34,6 +34,24 @@ class Service:
         digits = "".join(ch for ch in (from_number or "") if ch.isdigit())
         return bool(self.cfg.owner_suffix) and digits.endswith(self.cfg.owner_suffix)
 
+    def admit_call(self, from_number):
+        """Record an incoming call; False (hang up at once) if it would pass the monthly or per-caller limit."""
+        caller = "".join(ch for ch in (from_number or "") if ch.isdigit())
+        now = self.now()
+        month = self._local_today().strftime("%Y-%m")
+        ok = True
+        if not self.is_owner(from_number):
+            if self.cfg.monthly_call_limit and self.store.answered_calls_in_month(month) >= self.cfg.monthly_call_limit:
+                ok = False
+            elif (self.cfg.caller_hourly_limit and caller and self.store.answered_calls_from_since(
+                    caller, now - timedelta(hours=1)) >= self.cfg.caller_hourly_limit):
+                ok = False
+        self.store.add_phone_call(now, month, caller, ok)
+        return ok
+
+    def calls_this_month(self):
+        return self.store.answered_calls_in_month(self._local_today().strftime("%Y-%m"))
+
     def is_shabbos(self):
         return days.is_shabbos(self.now(), self.cfg)
 

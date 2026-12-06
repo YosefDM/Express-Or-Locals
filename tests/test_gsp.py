@@ -292,3 +292,20 @@ def test_every_phrase_has_a_recording():
     import os
     names = {speech.clip_name(t) for t in speech.data_phrases()}
     assert names <= set(os.listdir(os.path.join(os.path.dirname(__file__), "..", "audio")))
+
+
+def test_call_limits(tmp_path):
+    from dataclasses import replace
+    clock = Clock(TUESDAY_NOON)
+    svc, _ = make_service(tmp_path, clock)
+    svc.cfg = replace(CFG, monthly_call_limit=5, caller_hourly_limit=2)
+    assert svc.admit_call("+17325550001") and svc.admit_call("+17325550001")
+    assert not svc.admit_call("+17325550001")              # 3rd call this hour from one number
+    clock.t += timedelta(hours=1, minutes=1)
+    assert svc.admit_call("+17325550001")                   # next hour is fine
+    assert svc.admit_call("+17325550002") and svc.admit_call("+17325550003")
+    assert svc.calls_this_month() == 5
+    assert not svc.admit_call("+17325550004")               # monthly limit reached
+    assert svc.admit_call("+18455551234")                   # owner is exempt
+    r = create_app(svc.cfg, svc).test_client().post("/voice", data={"From": "+17325550005"})
+    assert "<Hangup />" in r.text and "<Say" not in r.text and "<Play" not in r.text

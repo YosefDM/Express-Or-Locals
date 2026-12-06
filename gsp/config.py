@@ -45,6 +45,8 @@ class Config:
 
     # Budget (Compute Routes Pro: 5,000 free per month; small margin kept)
     monthly_budget: int = 4900
+    monthly_call_limit: int = 2500       # answered calls per month before the line hangs up at once (0 = none)
+    caller_hourly_limit: int = 10        # answered calls per caller per hour (0 = none); the owner is exempt from both
     requests_per_update: int = 4         # locals + express, both directions
     saturday_weight: float = 0.25        # Saturday only gets the hours after sunset
 
@@ -84,6 +86,8 @@ class Config:
             owner_cache_minutes=_env("GSP_OWNER_CACHE_MINUTES", d.owner_cache_minutes, float),
             owner_suffix=_env("GSP_OWNER_SUFFIX", d.owner_suffix),
             monthly_budget=_env("GSP_MONTHLY_BUDGET", d.monthly_budget, int),
+            monthly_call_limit=_env("GSP_MONTHLY_CALL_LIMIT", d.monthly_call_limit, int),
+            caller_hourly_limit=_env("GSP_CALLER_HOURLY_LIMIT", d.caller_hourly_limit, int),
             default_threshold_min=_env("GSP_DEFAULT_THRESHOLD_MIN", d.default_threshold_min, float),
             problem_delay_min=_env("GSP_PROBLEM_DELAY_MIN", d.problem_delay_min, float),
         )

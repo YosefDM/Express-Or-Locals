@@ -64,6 +64,8 @@ Set these as environment variables. `.env.example` has a template.
 | `GSP_CACHE_MINUTES` | `15` | How old the data can get before a call triggers an update |
 | `GSP_OWNER_CACHE_MINUTES` | `10` | The same, for the owner's number |
 | `GSP_OWNER_SUFFIX` | (empty) | Last digits of the owner's number, e.g. `1234`; empty = no owner |
+| `GSP_MONTHLY_CALL_LIMIT` | `2500` | Answered calls a month; past it the line hangs up at once, capping the phone bill (0 = no limit). The owner is exempt. |
+| `GSP_CALLER_HOURLY_LIMIT` | `10` | Answered calls per caller per hour, against spam and autodialers (0 = no limit). |
 | `GSP_MONTHLY_BUDGET` | `4900` | Requests per month |
 | `GSP_DEFAULT_THRESHOLD_MIN` | `4` | Threshold until enough clear-road samples exist |
 | `GSP_PROBLEM_DELAY_MIN` | `5` | Minutes over no-traffic time that count as a problem |
@@ -81,7 +83,7 @@ gunicorn -w 1 --threads 8 -b 127.0.0.1:8091 app:app
 Endpoints:
 - `POST /voice`: Twilio's incoming-call webhook.
 - `POST /voice/answer`: plays the answer after an update.
-- `GET /health`: budget left today and data age.
+- `GET /health`: budget left today, calls this month and data age.
 
 ### Deploy
 The line runs as the `gsp-line` systemd service on `127.0.0.1:8091` on an Ubuntu server, behind Caddy. Replace `gsp.example.com` with your own domain. The files are in `deploy/`:

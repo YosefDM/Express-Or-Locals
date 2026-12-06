@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS api_calls (
     source TEXT NOT NULL              -- call | tool
 );
 CREATE INDEX IF NOT EXISTS api_calls_date ON api_calls(local_date);
+CREATE TABLE IF NOT EXISTS phone_calls (
+    id INTEGER PRIMARY KEY,
+    ts TEXT NOT NULL,                 -- UTC ISO time
+    month TEXT NOT NULL,              -- YYYY-MM in the line's time zone
+    caller TEXT NOT NULL,             -- digits of the caller's number
+    answered INTEGER NOT NULL         -- 0 = hung up at once (over a limit)
+);
+CREATE INDEX IF NOT EXISTS phone_calls_month ON phone_calls(month);
+CREATE INDEX IF NOT EXISTS phone_calls_caller_ts ON phone_calls(caller, ts);
 CREATE TABLE IF NOT EXISTS baselines (
     direction TEXT PRIMARY KEY,
     threshold_min REAL NOT NULL,
@@ -83,6 +92,18 @@ class Store:
         rows = self._q("SELECT COALESCE(SUM(count),0) AS n FROM api_calls WHERE local_date>=? AND local_date<=?",
                        (first_date.isoformat(), last_date.isoformat()))
         return int(rows[0]["n"])
+
+    # Phone calls (provider cost limits)
+    def add_phone_call(self, ts, month, caller, answered):
+        self._q("INSERT INTO phone_calls (ts, month, caller, answered) VALUES (?,?,?,?)",
+                (_iso(ts), month, caller, int(answered)))
+
+    def answered_calls_in_month(self, month):
+        return int(self._q("SELECT COUNT(*) AS n FROM phone_calls WHERE month=? AND answered=1", (month,))[0]["n"])
+
+    def answered_calls_from_since(self, caller, since):
+        return int(self._q("SELECT COUNT(*) AS n FROM phone_calls WHERE caller=? AND ts>=? AND answered=1",
+                           (caller, _iso(since)))[0]["n"])
 
     # Baselines
     def get_baseline(self, direction):

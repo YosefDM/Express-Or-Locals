@@ -139,6 +139,10 @@ def create_app(cfg=None, service=None):
     @twilio_only
     def voice():
         resp = VoiceResponse()
+        if not service.admit_call(request.form.get("From", "")):
+            log.warning("over call limit, hanging up on %s", request.form.get("From", "")[-4:])
+            resp.hangup()
+            return twiml(resp)
         if service.is_shabbos():
             say(resp, speech.CLOSED)
             resp.hangup()
@@ -169,7 +173,7 @@ def create_app(cfg=None, service=None):
 
     @app.get("/health")
     def health():
-        return {"ok": True, "version": version, "budget_left_today": service.budget_left_today(), "data_age_min": service.data_age_min()}
+        return {"ok": True, "version": version, "budget_left_today": service.budget_left_today(), "calls_this_month": service.calls_this_month(), "data_age_min": service.data_age_min()}
 
     def deployer_only():
         auth = request.headers.get("Authorization", "")
