@@ -183,13 +183,6 @@ python -m pytest
 - Budget months are counted in New York time, while Google bills in Pacific time. The 100-request margin covers the difference.
 - Tested live with TextGrid; Twilio uses the same webhook format but hasn't been tested live.
 
-## Ideas for later
-- An SMS version (for example "GSP N")
-- Caller-submitted reports, needing two before they count
-- Mid-route crossover advice
-- Separate thresholds by time of day or day of week
-- Yom Tov closing
-
 ## Recordings
 The fixed wording is read by the phone provider's voice. The changing facts ("locals.", "Express is 6 minutes faster.", "5 minutes ago.") play as recordings from `audio/`, made with the Piper voice `en_US-joe-medium` by `tools/make_clips.py`. If you change a phrase in `gsp/speech.py`, run that tool again; a phrase without a recording (e.g. more than 60 minutes) is read by the provider's voice instead.
 
