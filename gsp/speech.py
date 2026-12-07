@@ -28,6 +28,8 @@ def reason_text(decision):
         return f"Express is {_minutes(decision.minutes)} faster."
     if decision.reason == "locals_delay":
         return f"The locals are about {_minutes(decision.minutes)} slower than normal."
+    if decision.reason == "no_gain":
+        return "The locals have delays, but the express isn't much faster."
     if decision.reason == "both_delay":
         if decision.minutes <= 1:
             return "Both have delays, about the same."
@@ -72,6 +74,7 @@ MAX_CLIP_MINUTES = 60
 def data_phrases():
     """Every changing phrase the line can say; tools/make_clips.py records each one."""
     out = ["just now.", "no current information.", "locals.", "express.",
+           "The locals have delays, but the express isn't much faster.",
            "No delays on the locals.", "Both have delays, about the same."]
     for n in range(1, MAX_CLIP_MINUTES + 1):
         m = _minutes(n)

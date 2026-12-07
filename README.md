@@ -17,10 +17,10 @@ If the data needs updating, a short greeting plays while it updates.
 | Locals | Express | Answer |
 |---|---|---|
 | Clear | Either | Locals, unless express saves more than the threshold |
-| Problem | Clear | Express |
-| Problem | Problem | The faster one (within 1 minute counts as a tie and goes to locals) |
+| Problem | Clear | Express, if it saves at least 3 minutes; otherwise locals |
+| Problem | Problem | Express, if it saves at least 3 minutes; otherwise locals |
 
-- **Problem:** the roadway's live time is at least 5 minutes over Google's no-traffic time for it.
+- **Problem:** the roadway's live time is at least 3 minutes over Google's no-traffic time for it.
 - **Threshold:** starts at 4 minutes. Once a direction has 30 clear-road samples (both sides under 2 minutes of delay, last 60 days), it becomes the median express saving on a clear road plus 2 minutes, recalculated weekly.
 - Every update is saved, and those saved updates are the clear-road samples used for the threshold.
 
@@ -68,7 +68,8 @@ Set these as environment variables. `.env.example` has a template.
 | `GSP_CALLER_HOURLY_LIMIT` | `10` | Answered calls per caller per hour, against spam and autodialers (0 = no limit). |
 | `GSP_MONTHLY_BUDGET` | `4900` | Requests per month |
 | `GSP_DEFAULT_THRESHOLD_MIN` | `4` | Threshold until enough clear-road samples exist |
-| `GSP_PROBLEM_DELAY_MIN` | `5` | Minutes over no-traffic time that count as a problem |
+| `GSP_PROBLEM_DELAY_MIN` | `3` | Minutes over no-traffic time that count as a problem |
+| `GSP_SWITCH_SAVING_MIN` | `3` | When the locals have a problem, minutes the express must save to switch |
 | `GSP_VOICE` | `Polly.Matthew` | Voice for the fixed wording; empty = the provider's default |
 | `GSP_DATA_VOICE` | (empty) | Voice for a changing phrase that has no recording; empty = same as `GSP_VOICE` |
 | `DEPLOY_TOKEN` | (empty) | Enables remote updates with `tools/deploy.sh`; `install.sh` generates one |
@@ -181,7 +182,7 @@ python -m pytest
 ## Known limitations
 - Google's travel times don't say *why* a road is slow, so the line can't say "accident". A closure that hasn't slowed traffic yet can be missed, since there's no incident feed. 511NJ is a possible source, not yet checked.
 - It isn't yet confirmed that Google measures traffic separately on the locals and the express. On a clear road both show similar times; check it on a few busy days after you deploy.
-- 5 minutes as the size of a "problem" is a starting guess.
+- 3 minutes as the size of a "problem" is a starting guess, set just above the normal ups and downs on a clear road.
 - Budget months are counted in New York time, while Google bills in Pacific time. The 100-request margin covers the difference.
 - Tested live with TextGrid; Twilio uses the same webhook format but hasn't been tested live.
 

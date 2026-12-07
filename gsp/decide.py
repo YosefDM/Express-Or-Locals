@@ -7,7 +7,7 @@ from datetime import timedelta
 @dataclass
 class Decision:
     choice: str              # locals | express
-    reason: str              # clear | express_faster | locals_delay | both_delay
+    reason: str              # clear | express_faster | locals_delay | no_gain | both_delay
     minutes: float = 0       # saving or delay, depending on reason
 
 
@@ -32,11 +32,16 @@ def decide(sample, threshold_min, cfg):
         if saving > threshold_min:
             return Decision("express", "express_faster", saving)
         return Decision("locals", "clear")
-    if not express_problem:
-        return Decision("express", "locals_delay", locals_delay)
-    if saving > cfg.tie_min:
+    # Locals have a problem: switch only if the express really saves time.
+    if saving >= cfg.switch_saving_min:
+        if not express_problem:
+            return Decision("express", "locals_delay", locals_delay)
         return Decision("express", "both_delay", saving)
-    return Decision("locals", "both_delay", -saving)
+    if not express_problem:
+        return Decision("locals", "no_gain", locals_delay)
+    if -saving > cfg.tie_min:
+        return Decision("locals", "both_delay", -saving)
+    return Decision("locals", "both_delay", 0)
 
 
 def is_clear(sample, cfg):

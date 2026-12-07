@@ -31,13 +31,19 @@ def test_both_clear_small_saving_goes_locals():
 
 
 def test_locals_problem_express_clear_goes_express():
-    d = decide(sample(30, 24, 23, 23), 4, CFG)        # locals delay 6 >= 5
+    d = decide(sample(30, 24, 23, 23), 4, CFG)        # locals delay 6 >= 3, express saves 7
     assert (d.choice, d.reason) == ("express", "locals_delay")
 
 
 def test_locals_clear_but_express_much_faster():
-    d = decide(sample(29, 25, 23, 23), 4, CFG)       # locals delay 4 (<5), express saves 6
+    d = decide(sample(27, 25, 21, 21), 4, CFG)       # locals delay 2 (<3), express saves 6
     assert (d.choice, d.reason) == ("express", "express_faster")
+
+
+def test_locals_problem_but_express_barely_faster_stays_locals():
+    d = decide(sample(28, 24, 26, 26), 4, CFG)       # locals delay 4, express saves only 2 (< 3)
+    assert (d.choice, d.reason) == ("locals", "no_gain")
+    assert "isn't much faster" in speech.reason_text(d)
 
 
 def test_express_problem_locals_clear_goes_locals():
@@ -47,6 +53,9 @@ def test_express_problem_locals_clear_goes_locals():
 def test_both_problem_faster_wins_ties_locals():
     assert decide(sample(40, 24, 30, 22), 4, CFG).choice == "express"
     assert decide(sample(35, 24, 34.5, 22), 4, CFG).choice == "locals"
+    d = decide(sample(36, 24, 34, 22), 4, CFG)                      # express saves 2 (< 3): stay, "about the same"
+    assert (d.choice, d.minutes) == ("locals", 0) and speech.reason_text(d) == "Both have delays, about the same."
+    assert decide(sample(30, 24, 34, 22), 4, CFG).minutes == 4      # locals 4 faster
 
 
 def test_threshold_needs_30_clear_samples():
