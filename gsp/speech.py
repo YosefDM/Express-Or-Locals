@@ -29,7 +29,7 @@ def reason_text(decision):
     if decision.reason == "locals_delay":
         return f"The locals are about {_minutes(decision.minutes)} slower than normal."
     if decision.reason == "no_gain":
-        return "The locals have delays, but the express isn't much faster."
+        return ""  # locals a bit slow, express not much faster: just "take the locals"
     if decision.reason == "both_delay":
         if decision.minutes <= 1:
             return "Both have delays, about the same."
@@ -41,7 +41,9 @@ def direction_segments(direction, decision):
     """(text, is_data) pieces; is_data parts can be read in a different voice."""
     if decision is None:
         return [(f"{PLACES[direction]}:", False), ("no current information.", True)]
-    return [(f"{PLACES[direction]}: take the", False), (f"{decision.choice}.", True), (reason_text(decision), True)]
+    segs = [(f"{PLACES[direction]}: take the", False), (f"{decision.choice}.", True)]
+    reason = reason_text(decision)
+    return segs + [(reason, True)] if reason else segs
 
 
 def direction_text(direction, decision):
@@ -74,7 +76,6 @@ MAX_CLIP_MINUTES = 60
 def data_phrases():
     """Every changing phrase the line can say; tools/make_clips.py records each one."""
     out = ["just now.", "no current information.", "locals.", "express.",
-           "The locals have delays, but the express isn't much faster.",
            "No delays on the locals.", "Both have delays, about the same."]
     for n in range(1, MAX_CLIP_MINUTES + 1):
         m = _minutes(n)

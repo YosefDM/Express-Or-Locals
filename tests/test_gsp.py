@@ -43,7 +43,7 @@ def test_locals_clear_but_express_much_faster():
 def test_locals_problem_but_express_barely_faster_stays_locals():
     d = decide(sample(28, 24, 26, 26), 4, CFG)       # locals delay 4, express saves only 2 (< 3)
     assert (d.choice, d.reason) == ("locals", "no_gain")
-    assert "isn't much faster" in speech.reason_text(d)
+    assert speech.direction_text("lakewood", d) == "To Lakewood: take the locals."
 
 
 def test_express_problem_locals_clear_goes_locals():
