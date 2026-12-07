@@ -53,9 +53,7 @@ class Config:
     # Decision rules (minutes)
     default_threshold_min: float = 4     # used until the baseline has enough samples
     problem_delay_min: float = 3         # live minus no-traffic time that counts as a problem
-    switch_saving_min: float = 3         # when the locals have a problem, switch only if express saves this much
     clear_delay_min: float = 2           # both sides under this = a "clear road" baseline sample
-    tie_min: float = 1
     baseline_min_samples: int = 30
     baseline_margin_min: float = 2
     baseline_max_age_days: int = 7
@@ -91,5 +89,4 @@ class Config:
             caller_hourly_limit=_env("GSP_CALLER_HOURLY_LIMIT", d.caller_hourly_limit, int),
             default_threshold_min=_env("GSP_DEFAULT_THRESHOLD_MIN", d.default_threshold_min, float),
             problem_delay_min=_env("GSP_PROBLEM_DELAY_MIN", d.problem_delay_min, float),
-            switch_saving_min=_env("GSP_SWITCH_SAVING_MIN", d.switch_saving_min, float),
         )

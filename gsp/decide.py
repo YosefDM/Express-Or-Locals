@@ -7,7 +7,7 @@ from datetime import timedelta
 @dataclass
 class Decision:
     choice: str              # locals | express
-    reason: str              # clear | express_faster | locals_delay | no_gain | both_delay
+    reason: str              # clear | express_faster | locals_delay
     minutes: float = 0       # saving or delay, depending on reason
 
 
@@ -23,25 +23,13 @@ def express_saving(sample):
 
 
 def decide(sample, threshold_min, cfg):
-    locals_delay, express_delay = delays(sample)
-    locals_problem = locals_delay >= cfg.problem_delay_min
-    express_problem = express_delay >= cfg.problem_delay_min
+    locals_delay, _ = delays(sample)
     saving = express_saving(sample)
-
-    if not locals_problem:
-        if saving > threshold_min:
-            return Decision("express", "express_faster", saving)
-        return Decision("locals", "clear")
-    # Locals have a problem: switch only if the express really saves time.
-    if saving >= cfg.switch_saving_min:
-        if not express_problem:
-            return Decision("express", "locals_delay", locals_delay)
-        return Decision("express", "both_delay", saving)
-    if not express_problem:
-        return Decision("locals", "no_gain", locals_delay)
-    if -saving > cfg.tie_min:
-        return Decision("locals", "both_delay", -saving)
-    return Decision("locals", "both_delay", 0)
+    if locals_delay >= cfg.problem_delay_min:      # any real traffic on the locals: take the express
+        return Decision("express", "locals_delay", locals_delay)
+    if saving > threshold_min:                     # locals clear, but the express is clearly faster
+        return Decision("express", "express_faster", saving)
+    return Decision("locals", "clear")
 
 
 def is_clear(sample, cfg):

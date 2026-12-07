@@ -28,12 +28,6 @@ def reason_text(decision):
         return f"Express is {_minutes(decision.minutes)} faster."
     if decision.reason == "locals_delay":
         return f"The locals are about {_minutes(decision.minutes)} slower than normal."
-    if decision.reason == "no_gain":
-        return ""  # locals a bit slow, express not much faster: just "take the locals"
-    if decision.reason == "both_delay":
-        if decision.minutes <= 1:
-            return "Both have delays, about the same."
-        return f"Both have delays. The {decision.choice} is {_minutes(decision.minutes)} faster."
     return ""
 
 
@@ -41,9 +35,7 @@ def direction_segments(direction, decision):
     """(text, is_data) pieces; is_data parts can be read in a different voice."""
     if decision is None:
         return [(f"{PLACES[direction]}:", False), ("no current information.", True)]
-    segs = [(f"{PLACES[direction]}: take the", False), (f"{decision.choice}.", True)]
-    reason = reason_text(decision)
-    return segs + [(reason, True)] if reason else segs
+    return [(f"{PLACES[direction]}: take the", False), (f"{decision.choice}.", True), (reason_text(decision), True)]
 
 
 def direction_text(direction, decision):
@@ -75,12 +67,10 @@ MAX_CLIP_MINUTES = 60
 
 def data_phrases():
     """Every changing phrase the line can say; tools/make_clips.py records each one."""
-    out = ["just now.", "no current information.", "locals.", "express.",
-           "No delays on the locals.", "Both have delays, about the same."]
+    out = ["just now.", "no current information.", "locals.", "express.", "No delays on the locals."]
     for n in range(1, MAX_CLIP_MINUTES + 1):
         m = _minutes(n)
-        out += [f"{m} ago.", f"Express is {m} faster.", f"The locals are about {m} slower than normal.",
-                f"Both have delays. The locals is {m} faster.", f"Both have delays. The express is {m} faster."]
+        out += [f"{m} ago.", f"Express is {m} faster.", f"The locals are about {m} slower than normal."]
     out += [f"{age_phrase(h * 60)}." for h in range(1, 8)]
     return out
 
